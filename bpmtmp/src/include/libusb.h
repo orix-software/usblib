@@ -77,3 +77,8 @@ void          libusb_exit(void *param);
 
 int 	libusb_get_device_descriptor (libusb_device *dev, struct libusb_device_descriptor *desc);
 void 	libusb_free_device_list (libusb_device **list, int unref_devices);
+
+/* HID mouse (boot protocol), low speed device.
+   x, y : relative move since the last call. They are not modified when the mouse sends no data :
+   set them to 0 before each call. The returned value is not significant. */
+int get_hid_mouse_state(signed char *x, signed char *y);

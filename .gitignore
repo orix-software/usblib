@@ -4,3 +4,8 @@ libs/
 *.rom
 .vscode/
 orixlibs/
+bpmtmp/
+*.tgz
+*.tar
+*.opk
+*.log

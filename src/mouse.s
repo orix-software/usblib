@@ -3,12 +3,11 @@
 
 .include "telestrat.inc"
 
-
-
 .import _ch376_wait_response
 .import _ch376_set_usb_speed
 
-; .import popax
+ .import popax
+ .importzp ptr1, ptr2
 
 ; 430 ' HID MOUSE TEST (for reference) ------------------------------------------
 ; 440 OUT cmd,&2C:OUT dat,&8 ' Write an 8 byte command to the device 
@@ -123,33 +122,35 @@
 ; 550 RETURN
 
 .proc _get_hid_mouse_state
+
     ; Attention Commenté ici parce qu'il faut détecter d'abord les devices
-    ; sta     ptr1
-    ; stx     ptr1+1
-    ; jsr     popax
-    ; sta     ptr2
-    ; stx     ptr2+1
+    sta     ptr1
+    stx     ptr1+1
+    jsr     popax
+    sta     ptr2
+    stx     ptr2+1
 
 ;100 OUT CMD,&15:OUT DAT,&7 :' Initialize device in usb HOST mode, reset USB bus
-    ; lda     #$15
-    ; sta     CH376_COMMAND
+    lda     #$15
+    sta     CH376_COMMAND
 
-    ; lda     #$07
-    ; sta     CH376_DATA
+    lda     #$07
+    sta     CH376_DATA
 
 ;110 OUT CMD,&15:OUT DAT,&6 :' Initialize device in usb HOST mode, produce SOF
 
-    ; lda     #$15
-    ; sta     CH376_COMMAND
+    lda     #$15
+    sta     CH376_COMMAND
 
-    ; lda     #$06
-    ; sta     CH376_DATA
+    lda     #$06
+    sta     CH376_DATA
 ;120 OUT CMD,&B:OUT DAT,&17:OUT DAT,&D8 :' Set USB device speed?
+
 
     lda     #$02
     jsr     _ch376_set_usb_speed
 
-    lda     #$0B
+    lda     #$0B ; ?CH376_CMD_SET_REGISTER ?
     sta     CH376_COMMAND
 
     lda     #$17
@@ -159,18 +160,20 @@
     sta     CH376_DATA
 
 ;130 OUT CMD,&45:OUT DAT,&1:v =INP(dat) :' Set device address
-;     lda     #$45
-;     sta     CH376_COMMAND
 
-;     lda     #$01
-;     sta     CH376_DATA
+    lda     #$45
+    sta     CH376_COMMAND
 
-;     lda     CH376_DATA
+    lda     #$01
+    sta     CH376_DATA
+
+  ;  lda     CH376_DATA
 ; ;140 GOSUB 510
-;     jsr     _ch376_wait_response
+    jsr     _ch376_wait_response
 
 ;150 OUT CMD,&13:OUT DAT,&1 :' Set CH376 address
-    lda     #$13
+
+    lda     #$13 ;CH376_SET_USB_ADDR all data will be sent to this address
     sta     CH376_COMMAND
 
     lda     #$01
@@ -179,7 +182,7 @@
 
 ;160 :' We can now select configuration 1. In a mouse, this is (usually?) the only available configuration.
 ;170 OUT CMD,&49:OUT DAT,&1 :' Select configuration 1
-    lda     #$49
+    lda     #$49 ; ch376_set_config
     sta     CH376_COMMAND
 
     lda     #$01
@@ -195,7 +198,7 @@
 ; 240 :' First parameter is the "sync token", bit 7 means "host endpoint synchronous trigger" (whatever...)
 
 
-    lda     #$4E
+    lda     #$4E ; CH376_ISSUE_TKN_X
     sta     CH376_COMMAND
 ; 250 OUT DAT,TOKEN
 
@@ -209,7 +212,6 @@
 ; 300 OUT DAT,&19 :' Read from endpoint 0
 ; 310 :' The mouse only sends reports when something actually changes (move or button state). If you want periodic reports, the HID "set idle" command can be used to configure it so.
 
-
     lda     #$19
     sta     CH376_DATA
 
@@ -221,13 +223,12 @@
 
 ; 330 GOSUB 510
 
-
     jsr     _ch376_wait_response
 
 ; 340 OUT CMD,&27 :' Get data from command RD_USB_DATA0
 ; 350 :' We use command &27 as usual to get the data
 ; 360 :' The first byte is the length of the report.
-
+;CH376_CMD_RD_USB_DATA0  ch376->usb_mode == CH376_ARG_SET_USB_MODE_USB_HOST USB_MASS_STORAGE_CLASS
 
     lda     #$27
     sta     CH376_COMMAND
@@ -254,10 +255,16 @@
 ; 480 x=x+xd:y=y+yd:DRAW x,y :' Move and draw cursor
 ; 490 GOTO 230
 
+
+
     lda     CH376_DATA ; get bouton
     lda     CH376_DATA ; get X
+    ldy     #$00
+    sta     (ptr2),y
     tax
     lda     CH376_DATA ; get Y
+    ldy     #$00
+    sta     (ptr1),y
     pha
     lda     CH376_DATA ; get wheel
     pla
@@ -268,7 +275,6 @@
     rts
 
 
-   rts
 token:
     .byt $00
 

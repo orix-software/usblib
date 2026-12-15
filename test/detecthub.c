@@ -25,7 +25,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    printf("Found %d usb devices\n");
+    printf("Found %d usb devices\n", count);
 
     // Parcours de la liste des périphériques pour détecter le hub USB
     for (i = 0; i < count; ++i) {

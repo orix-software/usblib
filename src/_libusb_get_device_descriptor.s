@@ -1,11 +1,7 @@
 .export _libusb_get_device_descriptor
-.export libusb_get_device_descriptor
+.import libusb_get_device_descriptor
 
 .proc _libusb_get_device_descriptor
-    rts
+    jmp     libusb_get_device_descriptor
 .endproc
 
-
-.proc libusb_get_device_descriptor
-    rts
-.endproc
