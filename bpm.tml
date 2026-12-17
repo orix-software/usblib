@@ -1,0 +1,53 @@
+[[bin]]
+name = "mouse"
+path_mouse = "test/mouse.c"
+
+[[bin]]
+name = "usbkbd"
+path_usbkbd = "test/keyboard.c"
+
+[[bin]]
+name = "pl2303"
+path_pl2303 = "test/pl2303.c"
+
+[package]
+name = "usblib"
+version = "2026.4"
+authors = [ "jede",]
+license = ""
+edition = "2018"
+cpu = "6502"
+docsfolder = "mkdocs/docs/"
+readme = "README.md"
+repository = "https://github.com/orix-software/usblib"
+documentation = "https://orix-software.github.io/usblib/"
+description = "USB library for Orix (libusb API, HID mouse and keyboard)"
+homepage = "https://orix-software.github.io/usblib/"
+buildfolder = "build"
+packagetype = "tgz"
+codetype = "lib"
+templatecode = ""
+pathsrc = "src"
+oricutron_replace_autoboot_run = "True"
+asm_bin_tpl_version = "2024.4"
+asm_rom_tpl_version = "2024.4"
+orixsdk_version = "2023.3.0"
+default_github_action_version = "2024.4"
+default_generatedoc_version = "2026.4.8"
+orix_minimal_kernel_version = "2024.1"
+orix_run_pre_script = "scripts/starting.sub"
+md2hlp = "yes"
+enable_publish = "True"
+enable_build = "True"
+rom_compatible = "False"
+lib = "True"
+mike_management = "False"
+web_doc_command = ""
+
+
+[dependencies]
+ch376lib = "2025.4"
+
+[dynamiclibs]
+
+[srcfolders]

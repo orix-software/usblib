@@ -1,0 +1,11 @@
+build/
+libs/
+*.o
+*.rom
+.vscode/
+orixlibs/
+bpmtmp/
+*.tgz
+*.tar
+*.opk
+*.log
