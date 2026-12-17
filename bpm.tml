@@ -43,7 +43,6 @@ rom_compatible = "False"
 lib = "True"
 mike_management = "False"
 web_doc_command = ""
-oricutron_path = "/mnt/c/Users/plifp/OneDrive/oric/projets/github/jedeoric/oricutron_plugins_usbmouse/oricutron"
 
 
 [dependencies]
